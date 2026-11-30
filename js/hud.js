@@ -1,6 +1,7 @@
 // HUD: minimap, clock, stat bars, hotbar, weapon + weight, world-anchored prompts
 import { world } from './props.js';
 import { ITEMS, SLOTS, DEFAULTS } from './gear.js';
+const SLOT_KO = { HEAD: '머리', FACE: '얼굴', BODY: '상의', VEST: '조끼', BACK: '등', LEGS: '하의', FEET: '신발', WEAPON: '무기' };
 
 const $ = (id) => document.getElementById(id);
 const IC = {
@@ -25,12 +26,12 @@ const IC = {
 export class Hud {
   constructor() {
     $('stats').innerHTML = ['health', 'stamina', 'hunger', 'thirst', 'sleep'].map((k, i) => `<div class="st">${IC[k]}<div class="bar ${i === 0 ? 'r' : ''}"><i id="b_${k}"></i></div></div>`).join('');
-    $('tags').innerHTML = '<div class="tag"><b></b><span id="bit">BITTEN 21 H</span></div><div class="tag c"><b></b><span id="cold">COLD</span></div>';
+    $('tags').innerHTML = '<div class="tag"><b></b><span id="bit">물림 21시간</span></div><div class="tag c"><b></b><span id="cold">추움</span></div>';
     const items = [['torch', ''], ['bandage', '2'], ['can', '3'], ['pistol', ''], ['aa', '']];
     $('hot').innerHTML = items.map(([k, q], i) => `<div class="slot" id="s${i}"><span class="n">${i + 1}</span>${k ? IC[k] : ''}<span class="q" id="q${i}">${q}</span></div>`).join('');
     $('s0').insertAdjacentHTML('beforeend', '<div class="bat"><i id="batb"></i></div><span class="bp" id="batp"></span>');
-    $('wpn').innerHTML = `<div id="wic">${IC.crowbar}</div><div class="dur"><i id="dur" style="width:46%"></i></div><div class="lb" id="wlb">CROWBAR</div>`;
-    $('wgt').innerHTML = `${IC.pack}<div class="lb" id="wtl">WEIGHT 22 / 28 KG</div><div class="ar" id="arm">ARMOR 0</div>`;
+    $('wpn').innerHTML = `<div id="wic">${IC.crowbar}</div><div class="dur"><i id="dur" style="width:46%"></i></div><div class="lb" id="wlb">쇠지렛대</div>`;
+    $('wgt').innerHTML = `${IC.pack}<div class="lb" id="wtl">무게 22 / 28 KG</div><div class="ar" id="arm">방어 0</div>`;
     this.mm = $('mm').firstElementChild.getContext('2d'); this.slot = -1; this.clockKey = ''; this.toastT = 0;
     // dotted teal pattern
     const pc = document.createElement('canvas'); pc.width = pc.height = 6; const pg = pc.getContext('2d'); pg.fillStyle = '#2e9084'; pg.fillRect(0, 0, 6, 6); pg.fillStyle = '#3fb0a2'; pg.fillRect(0, 0, 2, 2); pg.fillRect(3, 3, 2, 2);
@@ -41,18 +42,18 @@ export class Hud {
     const p = g.player, e = g.env;
     for (const k of ['health', 'stamina', 'hunger', 'thirst', 'sleep']) $('b_' + k).style.width = Math.max(0, Math.min(100, p.stats[k])) + '%';
     const hh = Math.floor(e.time), mm = Math.floor((e.time - hh) * 60), key = hh + ':' + mm + ':' + e.day + (e.night > 0.5);
-    if (key !== this.clockKey) { this.clockKey = key; $('clock').innerHTML = `${e.night > 0.5 ? IC.moon : IC.sun}<span class="t">${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="d">DAY ${e.day}</span>`; }
+    if (key !== this.clockKey) { this.clockKey = key; $('clock').innerHTML = `${e.night > 0.5 ? IC.moon : IC.sun}<span class="t">${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</span><span class="d">${e.day}일차</span>`; }
     if (p.slot !== this.slot) {
       this.slot = p.slot; for (let i = 0; i < 5; i++) $('s' + i).classList.toggle('on', i === p.slot);
-      const pist = p.slot === 3; $('wic').innerHTML = pist ? IC.pistol.replace('viewBox="0 0 52 52"', 'viewBox="-6 -4 64 60"') : p.slot === 0 ? IC.torchBig : IC.crowbar; $('wlb').textContent = pist ? 'PISTOL' : p.slot === 0 ? 'TORCH' : 'CROWBAR'; $('wlb').textContent = pist ? 'PISTOL' : p.slot === 0 ? 'HEADLAMP' : 'CROWBAR';
+      const pist = p.slot === 3; $('wic').innerHTML = pist ? IC.pistol.replace('viewBox="0 0 52 52"', 'viewBox="-6 -4 64 60"') : p.slot === 0 ? IC.torchBig : IC.crowbar; $('wlb').textContent = pist ? '권총' : p.slot === 0 ? '헤드램프' : '쇠지렛대';
     }
     $('dur').style.width = (p.slot === 3 ? p.ammo / 7 * 100 : p.slot === 0 ? p.battery : p.durability) + '%'; $('dur').style.background = p.slot === 0 && p.battery >= 20 ? 'var(--teal)' : '';
     const bt = Math.ceil(p.battery), low = p.battery < 20; $('batb').style.width = bt + '%'; $('batb').style.background = low ? 'var(--red)' : ''; $('batp').textContent = bt + '%'; $('batp').style.color = low ? 'var(--red)' : '';
     $('q4').textContent = p.batteries ? '×' + p.batteries : ''; $('s4').firstElementChild.nextElementSibling.style.opacity = p.batteries ? 1 : 0.18;
-    const lb = $('lowbat'); lb.style.display = low && p.torchOn && !p.driving ? 'block' : 'none'; if (low) lb.textContent = p.battery <= 0 ? 'BATTERY DEAD' + (p.batteries ? ' — B TO SWAP' : '') : 'LOW BATTERY' + (p.batteries ? ' — B TO SWAP' : '');
-    const gs = p.gear; $('wtl').textContent = `WEIGHT ${gs.weight} / ${gs.cap} KG`; $('arm').textContent = `ARMOR ${gs.armor} · NOISE ${gs.noise > 0 ? '+' : ''}${gs.noise}`;
-    const dr = $('drive'); dr.style.display = p.driving ? 'block' : 'none'; if (p.driving) dr.innerHTML = `${Math.round(Math.abs(g.car.v) * 3.6)} km/h &nbsp;&nbsp;&nbsp; fuel ${Math.round(g.car.fuel)} L`;
-    $('cold').textContent = e.rain > 0.3 ? 'WET' : e.night > 0.5 ? 'COLD' : 'WARM';
+    const lb = $('lowbat'); lb.style.display = low && p.torchOn && !p.driving ? 'block' : 'none'; if (low) lb.textContent = p.battery <= 0 ? '배터리 방전' + (p.batteries ? ' — B로 교체' : '') : '배터리 부족' + (p.batteries ? ' — B로 교체' : '');
+    const gs = p.gear; $('wtl').textContent = `무게 ${gs.weight} / ${gs.cap} KG`; $('arm').textContent = `방어 ${gs.armor} · 소음 ${gs.noise > 0 ? '+' : ''}${gs.noise}`;
+    const dr = $('drive'); dr.style.display = p.driving ? 'block' : 'none'; if (p.driving) dr.innerHTML = `${Math.round(Math.abs(g.car.v) * 3.6)} km/h &nbsp;&nbsp;&nbsp; 연료 ${Math.round(g.car.fuel)} L`;
+    $('cold').textContent = e.rain > 0.3 ? '젖음' : e.night > 0.5 ? '추움' : '따뜻함';
     // target
     const t = world.target, dx = t.x - p.p.x, dz = t.z - p.p.z, dist = Math.round(Math.hypot(dx, dz) / 5) * 5;
     const ang = Math.atan2(dx, -dz) - g.camYaw; // screen-space bearing
@@ -63,7 +64,7 @@ export class Hud {
   }
   minimap(g) {
     const c = this.mm, S = 256, p = g.player, sc = 1.05;
-    if (p.floor === 2) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.pat; c.fillRect(0, 0, S, S); c.fillStyle = '#f1eee4'; c.fillRect(64, 150, 128, 34); c.fillStyle = '#1d5a52'; c.font = '26px "Bebas Neue"'; c.textAlign = 'center'; c.fillText('NO MAP', 128, 177); c.translate(128, 100); c.rotate(-p.facing + Math.PI - g.camYaw); c.fillStyle = '#d6352b'; c.beginPath(); c.moveTo(0, -9); c.lineTo(6, 7); c.lineTo(0, 3); c.lineTo(-6, 7); c.closePath(); c.fill(); return; }
+    if (p.floor === 2) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.pat; c.fillRect(0, 0, S, S); c.fillStyle = '#f1eee4'; c.fillRect(64, 150, 128, 34); c.fillStyle = '#1d5a52'; c.font = '26px "Bebas Neue", "Black Han Sans", sans-serif'; c.textAlign = 'center'; c.fillText('지도 없음', 128, 177); c.translate(128, 100); c.rotate(-p.facing + Math.PI - g.camYaw); c.fillStyle = '#d6352b'; c.beginPath(); c.moveTo(0, -9); c.lineTo(6, 7); c.lineTo(0, 3); c.lineTo(-6, 7); c.closePath(); c.fill(); return; }
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.pat; c.fillRect(0, 0, S, S);
     c.translate(S / 2, S / 2); c.rotate(-g.camYaw); c.scale(sc, sc); c.translate(-p.p.x, -p.p.z);
     c.fillStyle = 'rgba(214,190,96,.55)'; c.fillRect(5.5, -76, 170, 34); c.fillRect(-175.5, -76, 170, 34);
@@ -82,19 +83,19 @@ export class Hud {
   }
   inventory(open, gear, owned, gs, bat = 0) {
     $('inv').style.display = open ? 'block' : 'none'; if (!open) return;
-    const st = (it) => `ARMOR ${it.armor} · ${it.weight} KG · NOISE ${it.noise > 0 ? '+' : ''}${it.noise}`;
-    $('invL').innerHTML = SLOTS.map((s) => { const it = ITEMS[gear[s]]; return `<div class="row ${gear[s] !== DEFAULTS[s] ? 'mod' : ''}" data-un="${s}"><div class="sl">${s}</div><div class="nm">${it.name}<div class="sx">${it.name === '—' ? 'EMPTY' : st(it)}</div></div></div>`; }).join('');
+    const st = (it) => `방어 ${it.armor} · ${it.weight} KG · 소음 ${it.noise > 0 ? '+' : ''}${it.noise}`;
+    $('invL').innerHTML = SLOTS.map((s) => { const it = ITEMS[gear[s]]; return `<div class="row ${gear[s] !== DEFAULTS[s] ? 'mod' : ''}" data-un="${s}"><div class="sl">${SLOT_KO[s] ?? s}</div><div class="nm">${it.name}<div class="sx">${it.name === '—' ? '비어 있음' : st(it)}</div></div></div>`; }).join('');
     const bag = owned.filter((id) => !Object.values(gear).includes(id));
-    $('invR').innerHTML = `<h3>BACKPACK · LOOTED GEAR</h3>` + (bag.length ? bag.map((id) => `<div class="row" data-eq="${id}"><div class="sl">${ITEMS[id].slot}</div><div class="nm">${ITEMS[id].name}<div class="sx">${st(ITEMS[id])}</div></div></div>`).join('') : '<div class="row" style="opacity:.5;cursor:default"><div class="nm" style="font-size:calc(var(--u)*15)">NOTHING SPARE — LOOT WITH F</div></div>')
-      + `<div class="row" style="cursor:default;${bat ? '' : 'opacity:.45'}"><div class="sl">ITEM</div><div class="nm">AA BATTERIES ×${bat}<div class="sx">0.1 KG EACH · B TO SWAP INTO THE HEADLAMP</div></div></div>`
-      + `<div class="tot"><div>ARMOR<b>${gs.armor}</b></div><div>WEIGHT<b>${gs.weight}<span style="font-size:55%;opacity:.6"> / ${gs.cap}</span></b></div><div>NOISE<b>${gs.noise > 0 ? '+' : ''}${gs.noise}</b></div></div>`;
+    $('invR').innerHTML = `<h3>배낭 · 습득한 장비</h3>` + (bag.length ? bag.map((id) => `<div class="row" data-eq="${id}"><div class="sl">${SLOT_KO[ITEMS[id].slot] ?? ITEMS[id].slot}</div><div class="nm">${ITEMS[id].name}<div class="sx">${st(ITEMS[id])}</div></div></div>`).join('') : '<div class="row" style="opacity:.5;cursor:default"><div class="nm" style="font-size:calc(var(--u)*15)">여분 없음 — F로 수색하세요</div></div>')
+      + `<div class="row" style="cursor:default;${bat ? '' : 'opacity:.45'}"><div class="sl">아이템</div><div class="nm">AA 배터리 ×${bat}<div class="sx">개당 0.1 KG · B를 눌러 헤드램프에 교체</div></div></div>`
+      + `<div class="tot"><div>방어<b>${gs.armor}</b></div><div>무게<b>${gs.weight}<span style="font-size:55%;opacity:.6"> / ${gs.cap}</span></b></div><div>소음<b>${gs.noise > 0 ? '+' : ''}${gs.noise}</b></div></div>`;
   }
   // world-anchored labels (interaction prompt, ammo pips)
   anchor(el, v, cam, show) {
     if (!show) { el.style.display = 'none'; return; }
     v.project(cam); el.style.display = 'flex'; el.style.left = ((v.x * 0.5 + 0.5) * 100) + 'vw'; el.style.top = ((-v.y * 0.5 + 0.5) * 100) + 'vh';
   }
-  prompt(pos, cam, label, key = 'F', hold = false) { const el = $('prompt'); if (label && el.dataset.l !== label) { el.innerHTML = `${hold ? '<span>HOLD</span>' : ''}<b>${key}</b><em>${label}</em>`; el.dataset.l = label; } this.anchor(el, pos, cam, !!label); }
+  prompt(pos, cam, label, key = 'F', hold = false) { const el = $('prompt'); if (label && el.dataset.l !== label) { el.innerHTML = `${hold ? '<span>길게</span>' : ''}<b>${key}</b><em>${label}</em>`; el.dataset.l = label; } this.anchor(el, pos, cam, !!label); }
   zbar(pos, cam, frac, show) { const el = $('zbar'), k = Math.max(0, Math.ceil(frac * 8)); if (el.dataset.k !== '' + k) { el.dataset.k = k; el.innerHTML = Array.from({ length: 8 }, (_, i) => `<i class="${i < k ? '' : 'e'}"></i>`).join(''); } this.anchor(el, pos, cam, show); }
   pips(pos, cam, ammo, show) { const el = $('pips'); const k = ammo + ''; if (el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i < ammo ? '' : 'e'}"></i>`).join(''); } this.anchor(el, pos, cam, show); }
 }
