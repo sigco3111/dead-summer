@@ -14,7 +14,7 @@ export function buildSubway(scene) {
   E.box(M.concrete, sx1 + 0.2, 0, 34.1, 0.34, 1.0, 8.5, { c: 0xb8bcc0 }); E.box(M.concrete, 12.05, 0, sz0 - 0.2, 4.2, 1.0, 0.34, { c: 0xa8acb0 }); E.box(M.plain, sx1 + 0.2, 1.0, 34.1, 0.42, 0.06, 8.6, { c: 0x1d6a3c }); E.box(M.plain, 12.05, 1.0, sz0 - 0.2, 4.3, 0.06, 0.42, { c: 0x1d6a3c });
   for (let z = sz0; z <= sz1 + 0.1; z += 1.36) E.box(M.metal, sx0 - 0.1, 0, z, 0.06, 1.0, 0.06, { c: 0xc8a820 }); E.box(M.metal, sx0 - 0.1, 0.96, 34.1, 0.05, 0.05, 8.3, { c: 0xc8a820 }); E.box(M.metal, sx0 - 0.1, 0.5, 34.1, 0.04, 0.04, 8.3, { c: 0xc8a820 });
   E.box(M.concrete, 12.05, 0.03, sz1 + 1.4, 4.4, 0.04, 2.6, { c: 0x9a9a94 });
-  const sm = new THREE.MeshStandardMaterial({ map: textSign('SUBWAY', { w: 512, h: 128, bg: '#14522e', fg: '#eafff0', border: '#eafff0', size: 0.7 }), roughness: 0.7 }); sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = 1.1; sm.userData = { tile: 1, baseI: 1.1 }; M.nightEmis.push(sm);
+  const sm = new THREE.MeshStandardMaterial({ map: textSign('지하철', { w: 512, h: 128, bg: '#14522e', fg: '#eafff0', border: '#eafff0', size: 0.7 }), roughness: 0.7 }); sm.emissive.set(0xffffff); sm.emissiveMap = sm.map; sm.emissiveIntensity = 1.1; sm.userData = { tile: 1, baseI: 1.1 }; M.nightEmis.push(sm);
   for (const x of [sx0 - 0.1, sx1 + 0.2]) E.box(M.metal, x, 0, sz0 - 0.2, 0.1, 3.3, 0.1, { c: 0x3a3e40 }); E.box(M.plain, 12.05, 2.55, sz0 - 0.2, 4.0, 0.75, 0.1, { c: 0x14522e }); E.box(sm, 12.05, 2.6, sz0 - 0.14, 2.6, 0.65, 0.02, { fit: true }); E.box(M.greenCross, 12.05, 2.46, sz0 - 0.1, 3.6, 0.05, 0.05);
   for (const L of [0, 2]) { const B2 = col.sets[L].boxes; B2.push([sx0 - 0.2, sz0, sx0, sz1 + 0.1], [sx1, sz0, sx1 + 0.4, sz1 + 0.1]); } col.box(sx0 - 0.2, sz0 - 0.4, sx1 + 0.4, sz0);
   const surf = E.build(scene, { name: 'subway_entry' });
@@ -91,5 +91,5 @@ export function buildSubway(scene) {
   group.visible = false;
   world.subway = { group, surf, stair: { x0: 10.3, x1: 13.8, z0: 30, z1: 38.16, H: 4.76 } };
   world.spawn.push([-4, 29, 'z2', 2], [-7, 32.5, 'z1', 2], [-13, 28.5, 'z2', 2], [-16, 33, 'z2', 2], [-22, 29.5, 'z1', 2], [-1, 34, 'z2', 2], [-9.5, 34.6, 'z8', 2], [-24.5, 33.5, 'z8', 2]);
-  world.interact.push({ x: 7.6, z: 28.4, r: 1.6, floor: 2, label: 'SEARCH TICKET BOOTH', pBat: 0.5 }, { x: -27.2, z: 27.2, r: 1.6, floor: 2, label: 'SEARCH VENDING MACHINE' });
+  world.interact.push({ x: 7.6, z: 28.4, r: 1.6, floor: 2, label: '매표소 수색', pBat: 0.5 }, { x: -27.2, z: 27.2, r: 1.6, floor: 2, label: '자판기 수색' });
 }
