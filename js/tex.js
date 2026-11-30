@@ -162,9 +162,9 @@ export function textSign(text, { w = 512, h = 128, bg = '#b01818', fg = '#f4efe0
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
   if (border) { g.strokeStyle = border; g.lineWidth = h * 0.05; g.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12); }
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `${h * size}px "${font}", Impact, sans-serif`;
+  g.font = `${h * size}px "${font}", "Black Han Sans", "Noto Sans KR", Impact, sans-serif`;
   g.fillText(text, w / 2, h * (sub ? 0.42 : 0.54), w * 0.9);
-  if (sub) { g.font = `${h * 0.22}px "${font}", Impact, sans-serif`; g.fillText(sub, w / 2, h * 0.82, w * 0.9); }
+  if (sub) { g.font = `${h * 0.22}px "${font}", "Black Han Sans", "Noto Sans KR", Impact, sans-serif`; g.fillText(sub, w / 2, h * 0.82, w * 0.9); }
   // dirt
   for (let i = 0; i < 60 * dirt; i++) {
     g.fillStyle = `rgba(20,14,8,${0.05 + R() * 0.12})`;
@@ -413,16 +413,16 @@ export function buildMaterials() {
   { const [fc, fg] = canvas(1024, 64); fg.fillStyle = '#e4e0d2'; fg.fillRect(0, 0, 1024, 64); fg.fillStyle = '#b3221a'; fg.fillRect(0, 0, 1024, 22); fg.fillStyle = '#b3221a'; fg.font = '34px "Bebas Neue", Impact, sans-serif'; fg.textBaseline = 'middle';
     for (let i = 0; i < 4; i++) { fg.fillText('FUEL', 40 + i * 256, 45); fg.fillStyle = '#1d3a6a'; fg.fillText('· 24H ·', 120 + i * 256, 45); fg.fillStyle = '#b3221a'; }
     for (let i = 0; i < 40; i++) { fg.fillStyle = `rgba(30,24,16,${0.05 + R() * 0.14})`; fg.fillRect(R() * 1024, 0, 2 + R() * 8, 64); } T.sFascia = toTex(fc, true); }
-  T.sMart = textSign('MART · 24H', { w: 512, h: 96, bg: '#a51c14' });
-  T.sGas = textSign('GAS', { w: 256, h: 128, bg: '#a51c14', size: 0.8 });
-  T.sPrice = textSign('REGULAR 3.89', { w: 256, h: 96, bg: '#e8e2d0', fg: '#1a1a1a', border: '#a51c14', size: 0.55 });
-  T.sPharm = textSign('PHARMACY', { w: 512, h: 96, bg: '#e9e6da', fg: '#1d7a44', border: '#1d7a44' });
-  T.sOpen = textSign('OPEN', { w: 128, h: 64, bg: '#1a0504', fg: '#ff3a2a', border: '#ff3a2a' });
-  T.sStop = textSign('STOP', { w: 128, h: 128, bg: '#b01818', size: 0.5 });
-  T.sGrain = textSign('HARLAN GRAIN CO.', { w: 512, h: 96, bg: '#d9d2bd', fg: '#5a2018', border: null, size: 0.6, dirt: 1.5 });
-  T.sVend = textSign('COLA', { w: 128, h: 256, bg: '#b3221a', size: 0.22, border: '#e8e2d0' });
-  T.sVend2 = textSign('SNACKS', { w: 128, h: 256, bg: '#1f4f8a', size: 0.18, border: '#e8e2d0' });
-  T.sIce = textSign('ICE', { w: 256, h: 128, bg: '#dfe8ee', fg: '#1f4f8a', border: '#1f4f8a', size: 0.8 });
+  T.sMart = textSign('마트 · 24시', { w: 512, h: 96, bg: '#a51c14' });
+  T.sGas = textSign('주유', { w: 256, h: 128, bg: '#a51c14', size: 0.8 });
+  T.sPrice = textSign('레귤러 3.89', { w: 256, h: 96, bg: '#e8e2d0', fg: '#1a1a1a', border: '#a51c14', size: 0.55 });
+  T.sPharm = textSign('약국', { w: 512, h: 96, bg: '#e9e6da', fg: '#1d7a44', border: '#1d7a44' });
+  T.sOpen = textSign('영업중', { w: 128, h: 64, bg: '#1a0504', fg: '#ff3a2a', border: '#ff3a2a' });
+  T.sStop = textSign('정지', { w: 128, h: 128, bg: '#b01818', size: 0.5 });
+  T.sGrain = textSign('할런 곡물회사', { w: 512, h: 96, bg: '#d9d2bd', fg: '#5a2018', border: null, size: 0.6, dirt: 1.5 });
+  T.sVend = textSign('콜라', { w: 128, h: 256, bg: '#b3221a', size: 0.22, border: '#e8e2d0' });
+  T.sVend2 = textSign('스낵', { w: 128, h: 256, bg: '#1f4f8a', size: 0.18, border: '#e8e2d0' });
+  T.sIce = textSign('얼음', { w: 256, h: 128, bg: '#dfe8ee', fg: '#1f4f8a', border: '#1f4f8a', size: 0.8 });
   const sm = (t, e) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: e || 0 }); m.userData.tile = 1; m.userData.baseI = e || 0; return m; };
   M.sMart = sm(T.sMart, 0.9); M.sGas = sm(T.sGas, 0.75); M.sPrice = sm(T.sPrice, 0.6); M.sPharm = sm(T.sPharm, 0.8); M.sOpen = sm(T.sOpen, 2.5);
   M.sFascia = sm(T.sFascia, 0.8); M.nightEmis.push(M.sFascia); M.sStop = sm(T.sStop); M.sGrain = sm(T.sGrain); M.sVend = sm(T.sVend, 0.8); M.sVend2 = sm(T.sVend2, 0.8); M.sIce = sm(T.sIce, 0.5);
