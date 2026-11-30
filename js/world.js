@@ -151,7 +151,7 @@ export function buildWorld(scene) {
 
   // ---------- GAS STATION STORE
   const store = building(scene, B, {
-    name: 'store', label: 'MART', x0: 10, z0: -27, x1: 24, z1: -17, wallC: 0xd3d6d2, inC: 0xd8c9a4, trimC: 0x9a2018, h: 3.3,
+    name: 'store', label: '마트', x0: 10, z0: -27, x1: 24, z1: -17, wallC: 0xd3d6d2, inC: 0xd8c9a4, trimC: 0x9a2018, h: 3.3,
     open: { s: [{ p: 21.4, w: 1.6, type: 'door' }, { p: 15.2, w: 6.2, sill: 0.7, head: 2.5 }], e: [{ p: -21.5, w: 3.4, sill: 0.9, head: 2.4 }], n: [{ p: 16.9, w: 1.1, type: 'door', swing: 0.3 }] },
     furnish(B, F, b) {
       // ---- rooms: shop floor (south), toilet / storage / workshop (north strip)
@@ -196,7 +196,7 @@ export function buildWorld(scene) {
     },
   });
   ptLight(scene, 20.8, 2.3, -15.2, 0xffc080, 26, 12); // warm spill in front of the door
-  world.interact.push({ x: 14.2, z: -19.6, r: 1.7, label: 'SEARCH SHELVES' }, { x: 22.1, z: -20.2, r: 1.4, label: 'SEARCH COUNTER' }, { x: 18.1, z: -21.0, r: 1.3, label: 'OPEN COOLER' }, { x: 15.6, z: -25.2, r: 1.6, label: 'SEARCH STORAGE' }, { x: 21.2, z: -25.4, r: 1.5, label: 'SEARCH WORKBENCH', pBat: 0.5 });
+  world.interact.push({ x: 14.2, z: -19.6, r: 1.7, label: '선반 수색' }, { x: 22.1, z: -20.2, r: 1.4, label: '카운터 수색' }, { x: 18.1, z: -21.0, r: 1.3, label: '냉장고 열기' }, { x: 15.6, z: -25.2, r: 1.6, label: '창고 수색' }, { x: 21.2, z: -25.4, r: 1.5, label: '작업대 수색', pBat: 0.5 });
   // store exterior clutter
   PR.vending(B, 11.2, -16.5, 0, M.sVend); PR.vending(B, 12.35, -16.5, 0, M.sVend2);
   B.box(M.gloss, 24.55, 0, -19.2, 0.9, 1.1, 1.8, { c: 0xdfe6ea }); B.box(M.sIce, 25.02, 0.35, -19.2, 0.02, 0.6, 1.3, { fit: true }); col.rect(24.55, -19.2, 0.9, 1.8);
@@ -248,7 +248,7 @@ export function buildWorld(scene) {
 
   // ---------- PHARMACY
   building(scene, B, {
-    name: 'pharmacy', label: 'PHARMACY', x0: -31, z0: -27, x1: -18, z1: -18, wallMat: M.brick, wallC: 0xffffff, inC: 0xd4dcd6, trimC: 0x1d6a3c, parC: 0xb9b6a8, floorC: 0xe8f0f0, roofC: 0x9a9c9a,
+    name: 'pharmacy', label: '약국', x0: -31, z0: -27, x1: -18, z1: -18, wallMat: M.brick, wallC: 0xffffff, inC: 0xd4dcd6, trimC: 0x1d6a3c, parC: 0xb9b6a8, floorC: 0xe8f0f0, roofC: 0x9a9c9a,
     open: { s: [{ p: -24.2, w: 1.5, type: 'door' }, { p: -28.2, w: 3.4, sill: 0.7, head: 2.4 }, { p: -20.6, w: 2.6, sill: 0.7, head: 2.4 }], e: [{ p: -22.5, w: 2.2 }] },
     furnish(B, F) {
       PR.wallShelf(B, -27.2, -26.5, 6.4, 0, PR.MEDS, 2.1); PR.wallShelf(B, -30.5, -23, 4.6, Math.PI / 2, PR.MEDS, 2.1);
@@ -267,8 +267,8 @@ export function buildWorld(scene) {
     },
   });
   ptLight(scene, -19.4, 3.6, -16.6, 0x30ff80, 30, 14);
-  world.interact.push({ x: -27, z: -23.6, r: 1.8, label: 'SEARCH MEDICINE' }, { x: -21.2, z: -23.6, r: 1.6, label: 'SEARCH COUNTER' });
-  world.target = { name: 'PHARMACY', x: -24.2, z: -17 };
+  world.interact.push({ x: -27, z: -23.6, r: 1.8, label: '의약품 수색' }, { x: -21.2, z: -23.6, r: 1.6, label: '카운터 수색' });
+  world.target = { name: '약국', x: -24.2, z: -17 };
   PR.car(B, -29, -11.5, 1.7, 'sedan', { c: 0x2a3f5a, wreck: true }); PR.car(B, -12, -13.2, 1.3, 'pickup', { c: 0x6a2a22 });
   PR.dumpster(B, -33, -24, 1.57); PR.bench(B, -27.5, -17.3, Math.PI); PR.trashBags(B, -17, -17.2, 3); PR.barrel(B, -17.2, -26);
   PR.chainFence(B, -36, -31, -36, -6); PR.chainFence(B, -36, -31, -6, -31);
@@ -292,7 +292,7 @@ export function buildWorld(scene) {
 
   // ---------- HOUSES (south)
   building(scene, B, {
-    name: 'houseA', label: 'HOUSE', x0: 9, z0: 12.5, x1: 20, z1: 21.5, wallMat: M.wood, wallC: 0xb9c2c4, inC: 0xd8d0bc, floorMat: M.wood, floorC: 0xb89a70, roof: 'gable', roofC: 0x7a5a4a, h: 2.9,
+    name: 'houseA', label: '주택', x0: 9, z0: 12.5, x1: 20, z1: 21.5, wallMat: M.wood, wallC: 0xb9c2c4, inC: 0xd8d0bc, floorMat: M.wood, floorC: 0xb89a70, roof: 'gable', roofC: 0x7a5a4a, h: 2.9,
     open: { n: [{ p: 14.5, w: 1.1, type: 'door' }, { p: 11.4, w: 1.6 }, { p: 17.6, w: 1.8 }], s: [{ p: 12, w: 1.8 }, { p: 17, w: 1.8 }], e: [{ p: 17, w: 1.6 }], w: [{ p: 16, w: 1.4 }] },
     furnish(B) {
       B.box(M.plaster, 15.2, 0, 19.2, 0.14, 2.9, 4.4, { c: 0xd8d0bc }); col.box(15.13, 17, 15.27, 21.4); B.box(M.plaster, 12.2, 0, 16.9, 4.3, 2.9, 0.14, { c: 0xd8d0bc }); col.box(10.1, 16.83, 14.3, 16.97);
@@ -305,7 +305,7 @@ export function buildWorld(scene) {
     },
   });
   building(scene, B, {
-    name: 'houseB', label: 'HOUSE', x0: -26, z0: 12, x1: -15, z1: 20.5, wallMat: M.plaster, wallC: 0xd8c890, inC: 0xcfd4c8, floorMat: M.wood, floorC: 0xa88a66, roof: 'gable', roofC: 0x4a5560, h: 2.9,
+    name: 'houseB', label: '주택', x0: -26, z0: 12, x1: -15, z1: 20.5, wallMat: M.plaster, wallC: 0xd8c890, inC: 0xcfd4c8, floorMat: M.wood, floorC: 0xa88a66, roof: 'gable', roofC: 0x4a5560, h: 2.9,
     open: { n: [{ p: -19.5, w: 1.1, type: 'door' }, { p: -23, w: 1.8 }, { p: -16.7, w: 1.2 }], s: [{ p: -22.5, w: 2.0 }, { p: -17.5, w: 1.4 }], e: [{ p: 17, w: 1.6 }], w: [{ p: 15.5, w: 1.4 }] },
     furnish(B) {
       B.box(M.plaster, -21, 0, 17.5, 0.14, 2.9, 5.6, { c: 0xcfd4c8 }); col.box(-21.07, 14.7, -20.93, 20.4);
@@ -343,7 +343,7 @@ export function buildWorld(scene) {
     const plant = (BB, x, z) => { BB.cyl(M.plain, x, 0, z, 0.22, 0.4, { rTop: 0.27, c: 0x6a5a4a, seg: 10 }); for (let i = 0; i < 5; i++) BB.box(M.leaves, x + rr(-0.2, 0.2), 0.4 + i * 0.2, z + rr(-0.2, 0.2), 0.4, 0.3, 0.4, { ry: P() * 3, c: 0x6f9a3a }); col.circle(x, z, 0.3); };
     const ceilLight = (BB, x, z, flick) => { BB.box(M.tube, x, H - 0.75, z, 1.4, 0.06, 0.2); const l = ptLight(scene, x, BB.yOff + H - 1.0, z, 0xe8f2ff, 15, 11); if (flick) (world.flicker ??= []).push(l); };
     const b0 = building(scene, B, {
-      name: 'office', label: 'OFFICE', x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, noRoof: true, wallMat: M.concrete, wallC: 0xc4c8cc, inC: 0xc8ccd0, floorC: 0xaab0b8, frameC: 0x2a2e33,
+      name: 'office', label: '사무실', x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, noRoof: true, wallMat: M.concrete, wallC: 0xc4c8cc, inC: 0xc8ccd0, floorC: 0xaab0b8, frameC: 0x2a2e33,
       open: { n: [{ p: 42, w: 2.2, type: 'door', swing: 1.25 }, { p: 36.4, w: 6.4, sill: 0.25, head: 2.95 }, { p: 47.4, w: 6.4, sill: 0.25, head: 2.95 }], s: [{ p: 37, w: 5, sill: 0.9, head: 2.6 }, { p: 45.5, w: 5, sill: 0.9, head: 2.6 }], w: [{ p: 17.5, w: 7, sill: 0.9, head: 2.6 }] },
       cond: (inside, pl) => inside && pl.floor === 0,
       furnish(B) {
@@ -387,7 +387,7 @@ export function buildWorld(scene) {
     const um = U.build(scene, { clone: true, name: 'office_upper' }); for (const m of um) m.userData.wasCast = m.castShadow;
     world.buildings.push({ name: 'officeU', U: mkFade(um, X0, Z0, X1, Z1), x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, fade: um, t: 0, doors: b0.doors, cond: (inside, pl) => inside && pl.floor === 0 });
     world.stairs = { x0: sx0, x1: X1, z0: sz0, z1: sz1, H: H + 0.06 };
-    world.interact.push({ x: 42, z: 16.2, r: 1.6, label: 'SEARCH RECEPTION' }, { x: 37, z: 21.6, r: 2, label: 'SEARCH MEETING ROOM', floor: 1 }, { x: 44, z: 22.8, r: 1.6, label: 'SEARCH SERVER RACK', floor: 1 });
+    world.interact.push({ x: 42, z: 16.2, r: 1.6, label: '접수대 수색' }, { x: 37, z: 21.6, r: 2, label: '회의실 수색', floor: 1 }, { x: 44, z: 22.8, r: 1.6, label: '서버 랙 수색', floor: 1 });
     PR.car(B, 36, 8.6, 0.1, 'sedan', { c: 0x8a8f92, wreck: true }); PR.bench(B, 46.5, 9.6, 0); PR.trashBags(B, 49.5, 9.3, 3);
   }
 
@@ -427,7 +427,7 @@ export function buildWorld(scene) {
   PR.truck(N, 33, -91.4, 0.03, 'grain');
   PR.car(N, 47, -93, -0.5, 'pickup', { c: 0x7a8a92, wreck: true });
   building(scene, N, {
-    name: 'office', label: 'OFFICE', x0: -30, z0: -105, x1: -21, z1: -98, wallMat: M.plaster, wallC: 0xc8c2ae, inC: 0xc8c4b0, floorMat: M.wood, floorC: 0x9a8a6a, roofC: 0xa8aab0, trimC: 0x6a6a62, h: 3,
+    name: 'office', label: '사무실', x0: -30, z0: -105, x1: -21, z1: -98, wallMat: M.plaster, wallC: 0xc8c2ae, inC: 0xc8c4b0, floorMat: M.wood, floorC: 0x9a8a6a, roofC: 0xa8aab0, trimC: 0x6a6a62, h: 3,
     open: { s: [{ p: -24, w: 1.1, type: 'door' }, { p: -27.3, w: 2 }], e: [{ p: -101.5, w: 1.8 }] },
     furnish(B, F) { PR.table(B, -27.5, -102.5, 1.6, 0.8, 0, 0x6a5a48, 1); PR.cabinet(B, -29.4, -100, 0.6, 1.6, 1.2, 0, 0x6a7072, M.metal); PR.wallShelf(B, -25, -104.5, 3, 0, PR.BOOKS, 1.8); PR.boxPile(B, -22.2, -103.5, 3, 0.4); B.box(M.warm, -25.5, 2.5, -104.7, 1, 0.08, 0.12); ptLight(scene, -25.5, 2.3, -101.5, 0xffc890, 20, 10); PR.acUnit(F, -26, 3.22, -102, 0); },
   });
