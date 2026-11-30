@@ -22,7 +22,7 @@ const YAW = Math.PI / 6, PITCH = 38 * Math.PI / 180, DIST = 70;
 const FWD = new THREE.Vector3(Math.sin(YAW), 0, -Math.cos(YAW)), RIGHT = new THREE.Vector3(Math.cos(YAW), 0, Math.sin(YAW));
 
 async function start() {
-  try { await Promise.all([document.fonts.load('40px "Bebas Neue"'), document.fonts.load('500 20px "Oswald"')]); } catch (e) { /* fallback fonts */ }
+  try { await Promise.all([document.fonts.load('40px "Bebas Neue"'), document.fonts.load('500 20px "Oswald"'), document.fonts.load('40px "Black Han Sans"', '데드 서머 마트 약국'), document.fonts.load('500 16px "Noto Sans KR"', '조작법 장비')]); } catch (e) { /* fallback fonts */ }
   { const lc = document.getElementById('logo'); if (lc) drawLogo(lc, 1600); window.__logo = () => { const c = document.createElement('canvas'); drawLogo(c, 1600); return c.toDataURL('image/png'); }; }
   const canvas = document.getElementById('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -55,7 +55,7 @@ async function start() {
   const player = {
     h: ph, p: ph.root.position, floor: 0, y: 0, body: 0, gear: gearStats(ph.gear, 0.1), battery: 100, batteries: 1, swapT: 0, driving: false, facing: 0, slot: -1, ammo: 7, durability: 46, torchOn: true, dead: false, hurtT: 0, swingT: 0, speed: 0,
     stats: { health: 78, stamina: 100, hunger: 62, thirst: 48, sleep: 66 },
-    hurt(d) { if (this.dead) return; this.stats.health -= d * (1 - Math.min(0.75, this.gear.armor / 40)); this.hurtT = 0.5; ph.hitF = true; if (this.stats.health <= 0) { this.stats.health = 0; this.dead = true; hud.toast('YOU DIED — RESPAWNING'); this.respawn = 4; } },
+    hurt(d) { if (this.dead) return; this.stats.health -= d * (1 - Math.min(0.75, this.gear.armor / 40)); this.hurtT = 0.5; ph.hitF = true; if (this.stats.health <= 0) { this.stats.health = 0; this.dead = true; hud.toast('사망 — 다시 소환하는 중'); this.respawn = 4; } },
   };
   // headlamp beam: far + narrow when standing, shorter when walking, short + wide + swaying when running
   const BEAM = { stand: { range: 30, ang: 0.24, I: 1500, sway: 0, lead: 15 }, walk: { range: 17, ang: 0.33, I: 800, sway: 0.012, lead: 9 }, run: { range: 10.5, ang: 0.5, I: 760, sway: 0.06, lead: 5.5 } }, beam = { ...BEAM.stand };
@@ -83,27 +83,27 @@ async function start() {
   const headL = new THREE.SpotLight(0xfff0c8, 0, 46, 0.52, 0.6, 1.3); headL.position.set(2.7, 0.95, 0); headL.target.position.set(14, -0.4, 0); vg.add(headL, headL.target);
   const tailL = new THREE.PointLight(0xff2010, 0, 9, 1.6); tailL.position.set(-3.1, 0.9, 0); vg.add(tailL);
   // ---------------- loot pickups + equipment preview
-  for (const [id, x, z, ry] of world.pickups) { const m = pickupMesh(id); m.position.set(x, 0.07, z); m.rotation.y = ry; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(m); world.interact.push({ x, z, r: 1.7, label: 'TAKE ' + ITEMS[id].name, item: id, mesh: m, y: 1.1 }); }
+  for (const [id, x, z, ry] of world.pickups) { const m = pickupMesh(id); m.position.set(x, 0.07, z); m.rotation.y = ry; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(m); world.interact.push({ x, z, r: 1.7, label: ITEMS[id].name + ' 줍기', item: id, mesh: m, y: 1.1 }); }
   // AA battery packs (respawn slowly) + searchable desks / cars
   const refreshGear = () => { player.gear = gearStats(ph.gear, player.batteries * 0.1); if (invOpen) hud.inventory(invOpen, ph.gear, owned, player.gear, player.batteries); };
   { const yl = mk(0xe8c020, 0.5), bk = mk(0x1a1a1a, 0.5), FH = world.stairs.H;
     for (const [x, z, f = 0, n = 2] of [[19.4, -19.6], [12.2, -24.8], [22.6, -23.6, 0, 1], [16, -24.4], [42, 16.4], [36.2, 19.8], [38.6, 14.6, 1], [46, 21.8, 1], [34, 23.4, 1, 1], [16.5, 14.8], [11.2, 18.2, 0, 1], [-23, 16.5], [-17, 14.2, 0, 1], [-23.5, -21.5], [-19.6, -25.4, 0, 1], [64.4, -65.6, 0, 1], [-26, -101.4, 0, 1]]) {
       const m = new THREE.Group(); pt(m, GEO.box, bk, 0, 0.03, 0, 0.26, 0.05, 0.2); for (let i = 0; i < 3; i++) pt(m, GEO.cyl, yl, -0.07 + i * 0.07, 0.07, 0, 0.03, 0.17, 0.03, Math.PI / 2); m.position.set(x, f * FH + 0.07, z); m.rotation.y = x * 7; scene.add(m);
-      world.interact.push({ x, z, r: 1.5, floor: f, label: 'TAKE BATTERIES', bat: n, mesh: m, y: 1.0, cool: 0 }); }
-    for (const [x, z, f = 0] of [[34.5, 18.7], [41.5, 19.7], [37, 13.1, 1], [44, 13.1, 1]]) world.interact.push({ x, z, r: 1.3, floor: f, label: 'SEARCH DESK', pBat: 0.6, y: 1.8 });
-    for (const [x, z] of [[15.5, -11.6], [-29, -11.5], [36, 8.6], [62, 2.2], [-1.2, 1.6]]) world.interact.push({ x, z, r: 2.7, label: 'SEARCH CAR', pBat: 0.35, y: 2.0 }); }
+      world.interact.push({ x, z, r: 1.5, floor: f, label: '배터리 줍기', bat: n, mesh: m, y: 1.0, cool: 0 }); }
+    for (const [x, z, f = 0] of [[34.5, 18.7], [41.5, 19.7], [37, 13.1, 1], [44, 13.1, 1]]) world.interact.push({ x, z, r: 1.3, floor: f, label: '책상 수색', pBat: 0.6, y: 1.8 });
+    for (const [x, z] of [[15.5, -11.6], [-29, -11.5], [36, 8.6], [62, 2.2], [-1.2, 1.6]]) world.interact.push({ x, z, r: 2.7, label: '차량 수색', pBat: 0.35, y: 2.0 }); }
   const pv = { r: new THREE.WebGLRenderer({ canvas: document.getElementById('prev'), alpha: true, antialias: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(28, 380 / 560, 0.5, 30), h: makeHuman(heroOpts) };
   pv.r.setSize(760, 1120, false); pv.r.toneMapping = THREE.ACESFilmicToneMapping; pv.c.position.set(0, 1.3, 4.25); pv.c.lookAt(0, 0.96, 0); dressHero(pv.h); dressDefault(pv.h); pv.s.add(pv.h.root);
   pv.h.crowbar.visible = false; pv.h.backBar.visible = true;
   { const k = new THREE.DirectionalLight(0xfff0dc, 2.6); k.position.set(2.5, 4, 3.5); const r = new THREE.DirectionalLight(0x62d8c8, 2.2); r.position.set(-3, 2.5, -3); pv.s.add(k, r, new THREE.HemisphereLight(0xbfd0e8, 0x3a3228, 1.1)); }
   let invOpen = false;
   function setGear(slot, id) { equip(ph, slot, id); equip(pv.h, slot, id); if (pv.h.backBar) pv.h.backBar.visible = true; refreshGear(); hud.inventory(invOpen, ph.gear, owned, player.gear, player.batteries); }
-  function loot(id) { if (!owned.includes(id)) owned.push(id); setGear(ITEMS[id].slot, id); hud.toast('EQUIPPED: ' + ITEMS[id].name); }
+  function loot(id) { if (!owned.includes(id)) owned.push(id); setGear(ITEMS[id].slot, id); hud.toast('착용: ' + ITEMS[id].name); }
   function toggleInv(o) { invOpen = o ?? !invOpen; hud.inventory(invOpen, ph.gear, owned, player.gear, player.batteries); document.body.style.cursor = invOpen ? 'default' : 'crosshair'; }
   document.getElementById('inv').addEventListener('mousedown', (e) => { e.stopPropagation(); const r = e.target.closest('.row'); if (!r) return; if (r.dataset.eq) setGear(ITEMS[r.dataset.eq].slot, r.dataset.eq); else if (r.dataset.un) setGear(r.dataset.un, DEFAULTS[r.dataset.un]); });
   function enterExit() {
     if (player.driving) { const sx = Math.sin(car.ry), cz = Math.cos(car.ry); for (const k of [-1.9, 1.9, -2.6, 2.6]) { const x = car.x + sx * k, z = car.z + cz * k; if (!col.blocked(x, z, 0.4)) { player.p.set(x, 0, z); break; } } player.driving = false; ph.root.visible = true; car.v = 0; }
-    else if (Math.hypot(car.x - player.p.x, car.z - player.p.z) < 3.4) { player.driving = true; ph.root.visible = false; hud.toast('W/S THROTTLE · A/D STEER · E EXIT'); }
+    else if (Math.hypot(car.x - player.p.x, car.z - player.p.z) < 3.4) { player.driving = true; ph.root.visible = false; hud.toast('W/S 가감속 · A/D 조향 · E 내리기'); }
   }
   // hinged doors: pushed open by whoever walks through, spring back slowly
   const doorMat = new THREE.MeshStandardMaterial({ map: M.car.map, roughness: 0.6, metalness: 0.2 });
@@ -161,17 +161,17 @@ async function start() {
     if (e.code === 'F1') { e.preventDefault(); const h = document.getElementById('help'); h.style.display = h.style.display === 'block' ? 'none' : 'block'; }
     if (e.code === 'BracketLeft') env.setTime(env.time - 1); if (e.code === 'BracketRight') env.setTime(env.time + 1); if (e.code === 'KeyT') env.setTime(env.time + 3);
     if (e.code === 'KeyQ') { setQuality(quality === 'low' ? 'auto' : 'low'); }
-    if (e.code === 'KeyR') { env.auto = false; env.rainTarget = env.rainTarget > 0 ? 0 : 0.8; hud.toast(env.rainTarget ? 'RAIN' : 'CLEARING'); }
+    if (e.code === 'KeyR') { env.auto = false; env.rainTarget = env.rainTarget > 0 ? 0 : 0.8; hud.toast(env.rainTarget ? '비' : '개임'); }
     if (e.code === 'Digit1') { player.torchOn = !player.torchOn; player.slot = player.torchOn ? 0 : -1; sfx('click'); }
     if (e.code === 'KeyL') { player.torchOn = !player.torchOn; sfx('click'); }
-    if (e.code === 'KeyB' && player.swapT <= 0) { if (player.batteries < 1) hud.toast('NO SPARE BATTERIES'); else if (player.battery > 95) hud.toast('BATTERY IS FULL'); else { player.batteries--; player.swapT = 0.9; sfx('click'); hud.toast('SWAPPING BATTERY…'); refreshGear(); } }
+    if (e.code === 'KeyB' && player.swapT <= 0) { if (player.batteries < 1) hud.toast('여분 배터리 없음'); else if (player.battery > 95) hud.toast('배터리가 가득 참'); else { player.batteries--; player.swapT = 0.9; sfx('click'); hud.toast('배터리 교체 중…'); refreshGear(); } }
     for (let i = 2; i <= 5; i++) if (e.code === 'Digit' + i) player.slot = player.slot === i - 1 ? -1 : i - 1;
     if (e.code === 'KeyI' || (e.code === 'Escape' && invOpen)) toggleInv(); if (e.code === 'KeyE') enterExit();
     if (e.code === 'KeyF' && near && near.item) { loot(near.item); scene.remove(near.mesh); world.interact.splice(world.interact.indexOf(near), 1); near = null; }
-    else if (e.code === 'KeyF' && near && near.bat) { player.batteries += near.bat; hud.toast('TOOK AA BATTERIES ×' + near.bat); sfx('pick'); near.mesh.visible = false; near.cool = 240; near = null; refreshGear(); }
-    else if (e.code === 'KeyF' && near && near.cool > 0) hud.toast('ALREADY SEARCHED');
-    else if (e.code === 'KeyF' && near && Math.random() < (near.pBat ?? 0.15)) { near.cool = 150; player.batteries++; hud.toast('FOUND: AA BATTERIES'); sfx('pick'); refreshGear(); }
-    else if (e.code === 'KeyF' && near) { near.cool = 150; const loot = ['NOTHING USEFUL', 'FOUND: CANNED BEANS', 'FOUND: BANDAGE', 'FOUND: 9MM ROUNDS ×3', 'FOUND: WATER BOTTLE', 'EMPTY'][Math.random() * 6 | 0]; hud.toast(loot); if (loot.includes('9MM')) player.ammo = Math.min(7, player.ammo + 3); if (loot.includes('WATER')) player.stats.thirst = Math.min(100, player.stats.thirst + 25); if (loot.includes('BEANS')) player.stats.hunger = Math.min(100, player.stats.hunger + 25); if (loot.includes('BANDAGE')) player.stats.health = Math.min(100, player.stats.health + 20); }
+    else if (e.code === 'KeyF' && near && near.bat) { player.batteries += near.bat; hud.toast('AA 배터리 획득 ×' + near.bat); sfx('pick'); near.mesh.visible = false; near.cool = 240; near = null; refreshGear(); }
+    else if (e.code === 'KeyF' && near && near.cool > 0) hud.toast('이미 수색함');
+    else if (e.code === 'KeyF' && near && Math.random() < (near.pBat ?? 0.15)) { near.cool = 150; player.batteries++; hud.toast('발견: AA 배터리'); sfx('pick'); refreshGear(); }
+    else if (e.code === 'KeyF' && near) { near.cool = 150; const loot = [['쓸만한 게 없음', ''], ['발견: 콩 통조림', 'BEANS'], ['발견: 붕대', 'BANDAGE'], ['발견: 9MM 탄약 ×3', '9MM'], ['발견: 생수병', 'WATER'], ['텅 빔', '']][Math.random() * 6 | 0]; hud.toast(loot[0]); if (loot[1] === '9MM') player.ammo = Math.min(7, player.ammo + 3); if (loot[1] === 'WATER') player.stats.thirst = Math.min(100, player.stats.thirst + 25); if (loot[1] === 'BEANS') player.stats.hunger = Math.min(100, player.stats.hunger + 25); if (loot[1] === 'BANDAGE') player.stats.health = Math.min(100, player.stats.health + 20); }
   });
   addEventListener('keyup', (e) => { keys[e.code] = false; });
   addEventListener('mousemove', (e) => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); forcedAim = null; });
@@ -219,7 +219,7 @@ async function start() {
           player.ammo--; player.swingT = 0.28; ph.fire = true; sfx('shot'); muzzle.intensity = 160; muzzle.position.copy(player.p).addScaledVector(aim, 0.8); muzzle.position.y += 1.4;
           let best = null, bd = 30; for (const z of zombies) { if (z.dead || z.floor !== player.floor) continue; tmp.subVectors(z.p, player.p); const along = tmp.dot(aim); if (along < 0.3 || along > bd) continue; const off = Math.abs(tmp.x * aim.z - tmp.z * aim.x); if (off < 0.45) { bd = along; best = z; } }
           if (best) best.hit(55, aim);
-        } else hud.toast('NO PISTOL AMMO');
+        } else hud.toast('권총 탄약 없음');
       } else {
         player.swingT = 0.42; player.hit = false;
       }
@@ -236,9 +236,9 @@ async function start() {
     player.hurtT = Math.max(0, player.hurtT - dt);
     // torch
     { const mv = player.speed > 4.2 ? BEAM.run : player.speed > 0.05 ? BEAM.walk : BEAM.stand, k = 1 - Math.exp(-dt / 0.11); for (const n in beam) beam[n] += (mv[n] - beam[n]) * k;
-      if (player.swapT > 0) { player.swapT -= dt; if (player.swapT <= 0) { player.battery = 100; sfx('swap'); hud.toast('BATTERY REPLACED'); } }
+      if (player.swapT > 0) { player.swapT -= dt; if (player.swapT <= 0) { player.battery = 100; sfx('swap'); hud.toast('배터리 교체 완료'); } }
       const lit = player.torchOn && player.battery > 0 && player.swapT <= 0;
-      if (lit) { player.battery = Math.max(0, player.battery - dt * 100 / 480); if (player.battery === 0) { hud.toast('BATTERY DEAD — PRESS B'); sfx('click'); } }
+      if (lit) { player.battery = Math.max(0, player.battery - dt * 100 / 480); if (player.battery === 0) { hud.toast('배터리 방전 — B를 누르세요'); sfx('click'); } }
       const tt = wetU.uTime.value, low = player.battery < 20, fl = low && Math.sin(tt * 43) * Math.sin(tt * 6.1 + 1.3) > 0.42 ? 0.2 : 1, bf = lit ? (low ? 0.3 + 0.5 * player.battery / 20 : 1) * fl : 0;
       const cyc = ph.act && player.speed > 0.05 ? ph.act.time / ph.act.getClip().duration * 6.2832 : 0, yaw = Math.sin(cyc) * beam.sway, pit = Math.sin(cyc * 2) * beam.sway * 0.35;
       tmp.set(aim.x * Math.cos(yaw) + aim.z * Math.sin(yaw), 0, aim.z * Math.cos(yaw) - aim.x * Math.sin(yaw));
@@ -289,7 +289,7 @@ async function start() {
   // ---------------- performance: adaptive resolution + quality toggle (Q)
   let quality = qs.get('q') || 'auto', pr = Math.min(window.devicePixelRatio, 1), prMax = Math.min(window.devicePixelRatio, 1), ftAcc = 0, ftN = 0, ftT = 0, fastN = 0;
   function applyPR(v) { pr = Math.max(0.5, Math.min(prMax, v)); renderer.setPixelRatio(pr); composer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); tilt.uniforms.uRes.value.set(innerWidth * pr, innerHeight * pr); }
-  function setQuality(q) { quality = q; const low = q === 'low'; bloom.enabled = !low; tilt.uniforms.uN.value = low ? 8 : 20; torch.castShadow = !low; env.dir.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048); if (env.dir.shadow.map) { env.dir.shadow.map.dispose(); env.dir.shadow.map = null; } applyPR(low ? Math.min(prMax, 0.8) : prMax); hud.toast(low ? 'QUALITY: LOW (Q)' : 'QUALITY: AUTO (Q)'); }
+  function setQuality(q) { quality = q; const low = q === 'low'; bloom.enabled = !low; tilt.uniforms.uN.value = low ? 8 : 20; torch.castShadow = !low; env.dir.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048); if (env.dir.shadow.map) { env.dir.shadow.map.dispose(); env.dir.shadow.map = null; } applyPR(low ? Math.min(prMax, 0.8) : prMax); hud.toast(low ? '화질: 낮음 (Q)' : '화질: 자동 (Q)'); }
   function frame() {
     requestAnimationFrame(frame); if (manual) return;
     const now = performance.now(), raw = (now - last) / 1000, dt = started ? Math.min(0.05, raw) : 0; last = now;
@@ -310,7 +310,7 @@ async function start() {
     if (player.driving) aura.intensity = 0;
     camera.updateMatrixWorld();
     { const pk = ugK; ugK = Math.max(0, Math.min(1, ugK + (ugWant ? 1 : -1) * dt / 0.8)); if (pk === 0 && ugK > 0) sfx('whoosh'); if (pk === 1 && ugK < 1) sfx('whoosh'); const hid = ugK >= 1;
-      if (hid !== surfHid) { surfHid = hid; for (const o of surface) { if (hid) { o.userData.vis = o.visible; o.visible = false; } else o.visible = o.userData.vis ?? true; } if (hid) hud.toast('SUBWAY STATION'); }
+      if (hid !== surfHid) { surfHid = hid; for (const o of surface) { if (hid) { o.userData.vis = o.visible; o.visible = false; } else o.visible = o.userData.vis ?? true; } if (hid) hud.toast('지하철역'); }
       env.ugK = ugK; env.under = ugK > 0.5; env.surfR = hid ? 400 : 170 * ugK * ugK; world.subway.group.visible = player.p.y < -0.25 || ugK > 0; }
     // characters: always simulate on the active layer, but only draw the ones inside the camera view (skinned meshes are the heaviest thing in the frame)
     camFr.setFromProjectionMatrix(camPV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -340,7 +340,7 @@ async function start() {
     near = null; let nd = 1e9; if (!player.driving) for (const it of world.interact) { if ((it.floor ?? 0) !== player.floor || (it.bat && it.cool > 0)) continue; const d = Math.hypot(it.x - player.p.x, it.z - player.p.z); if (d < it.r && d < nd) { nd = d; near = it; } }
     camera.updateMatrixWorld();
     { const nc = player.floor === 0 && (player.driving || Math.hypot(car.x - player.p.x, car.z - player.p.z) < 3.4);
-      if (near) hud.prompt(tmp.set(near.x, player.p.y + (near.y ?? 2.3), near.z), camera, near.label); else if (nc) hud.prompt(tmp.set(car.x, 2.3, car.z), camera, player.driving ? 'GET OUT' : 'DRIVE', 'E', true); else hud.prompt(tmp, camera, null);
+      if (near) hud.prompt(tmp.set(near.x, player.p.y + (near.y ?? 2.3), near.z), camera, near.label); else if (nc) hud.prompt(tmp.set(car.x, 2.3, car.z), camera, player.driving ? '내리기' : '운전하기', 'E', true); else hud.prompt(tmp, camera, null);
       const tz = G.tz; hud.zbar(tz ? tmp2.set(tz.p.x, tz.p.y + (tz.crawler ? 0.5 : 1.25), tz.p.z) : tmp2, camera, tz ? tz.hp / tz.maxHp : 0, !!tz); }
     hud.pips(tmp2.copy(player.p).setY(player.p.y + 2.25), camera, player.ammo, player.slot === 3 && !player.driving);
     if (invOpen) { pv.h.root.rotation.y += dt * 0.7; animateHuman(pv.h, dt, 0, 'player'); pv.r.render(pv.s, pv.c); }
@@ -377,9 +377,9 @@ async function start() {
     let gpu = ''; try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); gpu = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { /* unknown */ }
     G.gpu = gpu; if (!qs.get('q') && /Intel|UHD|Iris|Radeon\(TM\) Graphics|Radeon Graphics|Vega|Mali|Adreno|Apple M|SwiftShader|llvmpipe/i.test(gpu) && !/RTX|GTX|RX \d/i.test(gpu)) setQuality('low');
     else if (qs.get('q') === 'low') setQuality('low'); }
-  { const ld = document.getElementById('load'); ld.textContent = 'DEAD SUMMER — PREPARING SHADERS…'; tick(0, false); try { await renderer.compileAsync(scene, camera); } catch (e) { /* compiles on first frame instead */ } }
+  { const ld = document.getElementById('load'); ld.textContent = '데드 서머 — 셰이더 준비 중…'; tick(0, false); try { await renderer.compileAsync(scene, camera); } catch (e) { /* compiles on first frame instead */ } }
   document.getElementById('load').remove();
   frame();
   G.ready = true;
 }
-start().catch((e) => { console.error('BOOT FAILED', e); document.getElementById('load').textContent = 'FAILED TO START: ' + e.message; });
+start().catch((e) => { console.error('BOOT FAILED', e); document.getElementById('load').textContent = '시작 실패: ' + e.message; });
