@@ -10,10 +10,10 @@
 
 ## 스크린샷
 
-![타이틀](shots/title.png)
-![인게임](shots/ingame.png)
-![장비](shots/inventory.png)
-![도움말](shots/help.png)
+![타이틀](shots/title.jpg)
+![인게임](shots/ingame.jpg)
+![장비](shots/inventory.jpg)
+![도움말](shots/help.jpg)
 
 ## 조작법
 
