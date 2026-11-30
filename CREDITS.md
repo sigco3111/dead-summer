@@ -16,6 +16,6 @@ All six were modified: optimized (mesh simplification, textures resized + WebP, 
 - assets/chars/Casual2_Male.gltf — Ultimate Animated Character Pack (Nov 2019) by Quaternius (https://quaternius.com), CC0 1.0. Used only as a hidden animation source (idle, run, aim, shoot, swing, hit, death) retargeted live onto the models above.
 
 ## Code / fonts
-- three.js r187 — MIT (vendor/three/LICENSE). Bebas Neue, Oswald (via @fontsource) — SIL OFL 1.1.
+- three.js r187 — MIT (vendor/three/LICENSE). Bebas Neue, Oswald (via @fontsource) — SIL OFL 1.1. Korean localization adds Black Han Sans and Noto Sans KR (subset) — SIL OFL 1.1.
 
 Outfit pieces, loot items, buildings, vehicles, textures and the world are procedural (generated in code).
