@@ -1,7 +1,7 @@
 // DEAD SUMMER wordmark, drawn on a canvas (own lettering treatment on the open-licence Bebas Neue)
 export function drawLogo(cv, W = 1600) {
   const H = Math.round(W * 0.56); cv.width = W; cv.height = H; const g = cv.getContext('2d'), u = W / 1600; let s = 9;
-  const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; const F = (px) => `${px * u}px "Bebas Neue", Impact, sans-serif`;
+  const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; const F = (px) => `${px * u}px "Bebas Neue", "Black Han Sans", Impact, sans-serif`;
   g.clearRect(0, 0, W, H); g.textBaseline = 'alphabetic';
   // thin moon disc behind the right side
   g.strokeStyle = 'rgba(233,228,214,.55)'; g.lineWidth = 5 * u; g.beginPath(); g.arc(1235 * u, 330 * u, 250 * u, 0, 6.2832); g.stroke();
@@ -25,7 +25,7 @@ export function drawLogo(cv, W = 1600) {
   for (let i = 0; i < 16; i++) { g.globalAlpha = 0.8; g.save(); g.translate(R() * W, (290 + R() * 200) * u); g.rotate(-0.3 + R() * 0.6); g.fillRect(0, 0, (60 + R() * 200) * u, (1.5 + R() * 2.5) * u); g.restore(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   // subtitle + credit
-  g.fillStyle = '#e9e4d6'; g.textAlign = 'center'; const cx = 800 * u; g.font = F(54); spacedC(g, 'AN OPEN-WORLD ZOMBIE GAME IN YOUR BROWSER', cx, 760 * u, 9 * u);
-  g.globalAlpha = 0.7; g.font = `500 ${27 * u}px Oswald, sans-serif`; spacedC(g, 'made with Claude Fable 5.2', cx, 830 * u, 6 * u); g.globalAlpha = 1; g.textAlign = 'left';
+  g.fillStyle = '#e9e4d6'; g.textAlign = 'center'; const cx = 800 * u; g.font = F(54); spacedC(g, '브라우저에서 펼쳐지는 오픈월드 좀비 게임', cx, 760 * u, 9 * u);
+  g.globalAlpha = 0.7; g.font = `500 ${27 * u}px Oswald, "Noto Sans KR", sans-serif`; spacedC(g, 'made with Claude Fable 5.2', cx, 830 * u, 6 * u); g.globalAlpha = 1; g.textAlign = 'left';
 }
 function spacedC(g, t, cx, y, tr) { let w = 0; for (const ch of t) w += g.measureText(ch).width + tr; let x = cx - w / 2; g.textAlign = 'left'; for (const ch of t) { g.fillText(ch, x, y); x += g.measureText(ch).width + tr; } }
